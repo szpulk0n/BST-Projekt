@@ -112,18 +112,14 @@ int main(int argc, char **argv) {
         uint64_t pool_raw = 0;
 
         /**
-         * Zbieranie entropii do "basenu" (Entropy Pool).
          * Dla każdej 64-bitowej liczby pobieramy 128 bitów surowych,
          * co zapewnia nadmiarowość (over-sampling) dla procesu wygładzania.
          */
         for (int b = 0; b < 128; b++) {
             uint64_t bit = (uint64_t)(jent_get_unbiased_bit(&prev_time) & 1);
-            
-            // Plik PROCESSED: Stosujemy nieliniowe mieszanie (Whitening), 
-            // aby usunąć korelacje długodystansowe i zwiększyć gęstość informacji.
             pool_processed = (pool_processed ^ bit) * MULTIPLIER + INCREMENT;
             
-            // Plik RAW: Zapisujemy bity w stanie surowym (tylko po Von Neumannie),
+            // RAW zapisujemy tylko po VON neumanna
             // aby umożliwić analizę statystyczną wpływu algorytmu przetwarzającego.
             if (b < 64) {
                 pool_raw = (pool_raw << 1) | bit;
